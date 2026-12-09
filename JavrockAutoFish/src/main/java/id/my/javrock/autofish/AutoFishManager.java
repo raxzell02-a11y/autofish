@@ -135,7 +135,7 @@ public class AutoFishManager implements Listener {
                         player.giveExp(caughtEvent.getExpToDrop());
                     }
 
-                    // Ambil item hasil akhir (termasuk jika sudah diganti JavrockFish) dan masukkan langsung ke inventory
+                    // Ambil item hasil akhir (termasuk yang sudah diubah JavrockFish) dan masukkan ke inventory
                     if (caughtItem.isValid() && !caughtItem.isDead()) {
                         ItemStack finalStack = caughtItem.getItemStack();
                         if (finalStack != null && finalStack.getType() != Material.AIR) {
@@ -147,16 +147,15 @@ public class AutoFishManager implements Listener {
                     }
                 }
 
-                // Hapus entity item di air agar tidak melayang/terbang ke mana-mana
                 if (caughtItem.isValid()) {
                     caughtItem.remove();
                 }
 
-                // Hapus pelampung lama agar tidak menumpuk
+                // Hapus pelampung lama
                 hook.remove();
                 player.playSound(player.getLocation(), Sound.ENTITY_FISHING_BOBBER_RETRIEVE, 1.0f, 1.0f);
 
-                // Lempar ulang 1 pelampung baru setelah jeda
+                // Lempar ulang pelampung baru setelah jeda
                 BukkitTask recastTask = Bukkit.getScheduler().runTaskLater(plugin, () -> {
                     pendingTasks.remove(uuid);
                     if (!player.isOnline() || !isEnabled(uuid)) {
@@ -185,7 +184,7 @@ public class AutoFishManager implements Listener {
             return;
         }
 
-        // Pastikan tidak ada pelampung aktif milik pemain sebelum melempar yang baru
+        // Bersihkan pelampung lama milik pemain jika masih tersisa
         for (FishHook existing : player.getWorld().getEntitiesByClass(FishHook.class)) {
             if (player.equals(existing.getShooter())) {
                 existing.remove();
@@ -203,14 +202,32 @@ public class AutoFishManager implements Listener {
         }
 
         FishHook newHook = player.launchProjectile(FishHook.class);
-        if (newHook != null) {
-            newHook.setShooter(player);
-            player.playSound(player.getLocation(), Sound.ENTITY_FISHING_BOBBER_THROW, 0.5f, 0.4f);
-            if (hand == EquipmentSlot.HAND) {
-                player.swingMainHand();
-            } else {
-                player.swingOffHand();
-            }
+        if (newHook == null) {
+            return;
+        }
+        newHook.setShooter(player);
+
+        // Panggil PlayerFishEvent(FISHING) agar JavrockFish memvalidasi dan mengurangi 1 umpan pemain
+        PlayerFishEvent castEvent = new PlayerFishEvent(
+                player,
+                null,
+                newHook,
+                hand,
+                PlayerFishEvent.State.FISHING
+        );
+        Bukkit.getPluginManager().callEvent(castEvent);
+
+        // Jika JavrockFish membatalkan lemparan (misalnya umpan habis), batalkan pelampung baru
+        if (castEvent.isCancelled()) {
+            newHook.remove();
+            return;
+        }
+
+        player.playSound(player.getLocation(), Sound.ENTITY_FISHING_BOBBER_THROW, 0.5f, 0.4f);
+        if (hand == EquipmentSlot.HAND) {
+            player.swingMainHand();
+        } else {
+            player.swingOffHand();
         }
     }
 
