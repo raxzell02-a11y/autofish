@@ -1,0 +1,17 @@
+# Konfigurasi JavrockAutoFish (Kompatibel dengan JavrockFish)
+settings:
+  # Jeda (dalam tick, 20 tick = 1 detik) sebelum menarik kail saat ikan menggigit
+  reel-delay-ticks: 4
+  # Jeda (dalam tick) sebelum melempar ulang pancing setelah ikan ditarik
+  recast-delay-ticks: 12
+  # Kembalikan arah pandang pemain ke posisi pelampung sebelumnya sebelum melempar ulang
+  keep-aim: true
+
+messages:
+  prefix: "<gradient:#0A2472:#00D2FF><bold>ᴊᴀᴠʀᴏᴄᴋꜰɪsʜ</bold></gradient> <dark_gray>»</dark_gray> "
+  enabled: "<green>Auto Fish diaktifkan! <gray>Lempar pancing sekali, sisanya otomatis.</gray></green>"
+  disabled: "<yellow>Auto Fish dinonaktifkan.</yellow>"
+  no-permission: "<red>Kamu tidak memiliki izin untuk perintah ini.</red>"
+  player-only: "<red>Perintah ini hanya bisa digunakan oleh pemain.</red>"
+  usage: "<yellow>Gunakan: <white>/fishauto <on|off></white></yellow>"
+  reloaded: "<green>Konfigurasi JavrockAutoFish berhasil dimuat ulang.</green>"
